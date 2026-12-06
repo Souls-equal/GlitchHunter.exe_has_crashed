@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#070b12" />
-  <meta name="description" content="GlitchHunter.exe — un escape game de code en terminal simulé." />
+  <meta name="description" content="GlitchHunter.exe — a code escape room in a simulated terminal." />
   <title>GlitchHunter.exe — Recovery Lab</title>
   <style>
     :root {
@@ -117,6 +117,26 @@
     .system-pip, .live-pip { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 9px rgba(67, 242, 165, 0.65); }
     .system-chip { color: #a8c3b8; }
     .level-chip { color: var(--green); border-color: rgba(67, 242, 165, 0.19); }
+    .language-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      min-height: 30px;
+      padding: 0 9px;
+      border: 1px solid rgba(87, 199, 243, 0.25);
+      border-radius: 999px;
+      color: var(--cyan);
+      background: rgba(87, 199, 243, 0.07);
+      cursor: pointer;
+      font: 700 9px var(--mono);
+      letter-spacing: 0.08em;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+    .language-toggle:hover { border-color: rgba(87, 199, 243, 0.65); color: #b5eeff; background: rgba(87, 199, 243, 0.14); }
+    .rules-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .rules-topline .rules-kicker { min-width: 0; }
+    .rules-topline .language-toggle { flex: 0 0 auto; }
 
     .workspace {
       display: grid;
@@ -375,6 +395,7 @@
       .brand-subtitle { font-size: 7px; }
       .top-meta { gap: 5px; }
       .system-chip, .level-chip { min-height: 25px; padding: 0 7px; font-size: 8px; }
+      .language-toggle { min-width: 31px; min-height: 25px; padding: 0 6px; font-size: 8px; }
       .system-chip { max-width: 94px; overflow: hidden; text-overflow: ellipsis; }
       .workspace { gap: 10px; padding: 10px 0; }
       .sidebar { grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -422,729 +443,104 @@
         </div>
       </div>
       <div class="top-meta">
-        <div class="system-chip"><span class="system-pip"></span><span id="system-state">SIMULATION LOCALE</span></div>
-        <div class="level-chip" id="level-chip">ACCÈS 0 / 4</div>
+        <button class="language-toggle" id="language-toggle" type="button" aria-label="Switch language to French" title="Switch language to French" aria-pressed="false">FR</button>
+        <div class="system-chip"><span class="system-pip"></span><span id="system-state">LOCAL SIMULATION</span></div>
+        <div class="level-chip" id="level-chip">ACCESS 0 / 4</div>
       </div>
     </header>
 
     <main class="workspace">
-      <aside class="sidebar" aria-label="Panneau de mission">
+      <aside class="sidebar" id="sidebar" aria-label="Mission panel">
         <section class="card mission-card">
-          <div class="eyebrow"><span class="live-pip"></span> INCIDENT GH-041 / RÉCUPÉRATION</div>
-          <h1>LE SYSTÈME<br />N'A PAS DIT<br /><span>SON DERNIER MOT.</span></h1>
-          <p>GlitchHunter.exe a crashé au milieu d'une mise à jour. Quatre couches de code restent à réparer avant de pouvoir choisir son sort.</p>
+          <div class="eyebrow"><span class="live-pip"></span><span data-i18n="incidentLabel">INCIDENT GH-041 / RECOVERY</span></div>
+          <h1 data-i18n="missionTitle" data-i18n-mode="html">THE SYSTEM<br />DIDN'T SAY<br /><span>ITS LAST WORD.</span></h1>
+          <p data-i18n="missionDescription">GlitchHunter.exe crashed in the middle of an update. Four layers of code remain to repair before you can decide what happens next.</p>
           <div class="mission-tags">
-            <span class="tag">sandbox local</span>
-            <span class="tag">4 checkpoints</span>
+            <span class="tag" data-i18n="localSandbox">LOCAL SANDBOX</span>
+            <span class="tag" data-i18n="fourCheckpoints">4 CHECKPOINTS</span>
           </div>
         </section>
 
         <section class="card objective-card" aria-live="polite">
           <div class="objective-top">
-            <span class="section-label">Objectif actuel</span>
-            <span class="objective-count" id="objective-count">ÉTAPE 1 / 4</span>
+            <span class="section-label" data-i18n="currentObjective">CURRENT OBJECTIVE</span>
+            <span class="objective-count" id="objective-count">STEP 1 / 4</span>
           </div>
-          <h2 id="objective-title">Récupérer la clé de boot</h2>
-          <p id="objective-copy">Reconstitue le credential à partir du journal et du générateur d'authentification.</p>
-          <div class="progress-track" id="progress-track" aria-label="Progression du défi">
+          <h2 id="objective-title">Recover the boot key</h2>
+          <p id="objective-copy">Reconstruct the credential from the log and the authentication generator.</p>
+          <div class="progress-track" id="progress-track" aria-label="Challenge progress">
             <span></span><span></span><span></span><span></span>
           </div>
         </section>
 
         <section class="card session-card">
           <div class="session-heading">
-            <span class="section-label">Session</span>
+            <span class="section-label" data-i18n="session">SESSION</span>
             <span class="session-status" id="session-status"><span class="live-pip"></span> ACTIVE</span>
           </div>
-          <div class="session-row"><span>Identité</span><strong id="identity-value">visiteur</strong></div>
-          <div class="session-row"><span>Répertoire</span><strong id="sidebar-path">/</strong></div>
+          <div class="session-row"><span data-i18n="identity">Identity</span><strong id="identity-value">visitor</strong></div>
+          <div class="session-row"><span data-i18n="directory">Directory</span><strong id="sidebar-path">/</strong></div>
           <div class="mini-divider"></div>
-          <div class="devtools-note">F12 autorisé · Console : <code>GHC.run("help")</code></div>
+          <div class="devtools-note" data-i18n="devtoolsNote" data-i18n-mode="html">F12 allowed · Console: <code>GHC.run("help")</code></div>
         </section>
 
         <div class="sidebar-actions">
-          <button class="action-button" id="open-rules" type="button">⛨ &nbsp;Règles du défi</button>
-          <button class="action-button" id="restart-button" type="button">↻ &nbsp;Recommencer</button>
+          <button class="action-button" id="open-rules" type="button" data-i18n="rulesButton" data-i18n-mode="html">⛨ &nbsp;Challenge rules</button>
+          <button class="action-button" id="restart-button" type="button" data-i18n="restartButton" data-i18n-mode="html">↻ &nbsp;Restart</button>
         </div>
       </aside>
 
-      <section class="terminal-card" aria-label="Terminal simulé GlitchHunter">
+      <section class="terminal-card" id="terminal-card" aria-label="GlitchHunter simulated terminal">
         <div class="terminal-head">
           <div class="window-dots" aria-hidden="true"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span></div>
-          <div class="terminal-title">ghc-recovery <span>— shell simulé / interactif</span></div>
-          <button class="terminal-head-button" id="terminal-rules" type="button">RÈGLES</button>
+          <div class="terminal-title">ghc-recovery <span id="shell-description">— simulated / interactive shell</span></div>
+          <button class="terminal-head-button" id="terminal-rules" type="button" data-i18n="rulesShort">RULES</button>
         </div>
         <div class="output" id="output" role="log" aria-live="polite" aria-relevant="additions"></div>
         <form class="command-form" id="command-form" autocomplete="off">
           <div class="prompt-label" aria-hidden="true"><span class="prompt-user">operator@ghc</span><span>:</span><span id="current-path">/</span><span class="prompt-dollar">$</span></div>
-          <input class="command-input" id="command-input" type="text" placeholder="Tape une commande… (help)" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Commande du terminal" />
-          <span class="enter-label">↵ ENTRÉE</span>
+          <input class="command-input" id="command-input" type="text" placeholder="Enter a command… (help)" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Terminal command" />
+          <span class="enter-label" data-i18n="enterLabel">↵ ENTER</span>
         </form>
         <div class="terminal-foot">
-          <div class="foot-shortcuts"><span><b>Entrée</b> exécuter</span><span><b>↑ ↓</b> historique</span><span><b>Tab</b> compléter</span></div>
-          <span>COMMANDES SIMULÉES · AUCUN ACCÈS SYSTÈME</span>
+          <div class="foot-shortcuts"><span><b>Enter</b> <span data-i18n="runAction">run</span></span><span><b>↑ ↓</b> <span data-i18n="historyAction">history</span></span><span><b>Tab</b> <span data-i18n="completeAction">complete</span></span></div>
+          <span data-i18n="terminalSafety">SIMULATED COMMANDS · NO SYSTEM ACCESS</span>
         </div>
       </section>
     </main>
 
     <footer class="page-foot">
-      <span>GHC RECOVERY LAB &nbsp;·&nbsp; EXERCICE DE LOGIQUE &amp; DEBUGGING</span>
-      <span>TOUT EST LOCAL À CETTE PAGE — RIEN N'EST ENVOYÉ</span>
+      <span data-i18n="pageFooterLeft" data-i18n-mode="html">GHC RECOVERY LAB &nbsp;·&nbsp; LOGIC &amp; DEBUGGING CHALLENGE</span>
+      <span data-i18n="pageFooterRight">EVERYTHING STAYS IN THIS PAGE — NOTHING IS SENT</span>
     </footer>
   </div>
 
   <div class="modal-backdrop" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-title">
     <div class="rules-card">
-      <div class="rules-kicker"><span class="live-pip"></span> AVANT DE LANCER / RÈGLES DU TEST</div>
-      <h2 id="rules-title">LE TERRAIN EST À TOI.</h2>
-      <p class="rules-intro">C'est un escape game de code, pas un vrai système à pénétrer. Le défi est volontairement ouvert : aucun raccourci de jeu n'est interdit.</p>
+      <div class="rules-topline">
+        <div class="rules-kicker"><span class="live-pip"></span><span data-i18n="rulesKicker">BEFORE YOU START / CHALLENGE RULES</span></div>
+        <button class="language-toggle" id="modal-language-toggle" type="button" aria-label="Switch language to French" title="Switch language to French" aria-pressed="false">FR</button>
+      </div>
+      <h2 id="rules-title" data-i18n="rulesTitle">THE FIELD IS YOURS.</h2>
+      <p class="rules-intro" data-i18n="rulesIntro">This is a code escape room, not a real system to break into. The challenge is intentionally open: no in-game shortcut is off limits.</p>
       <div class="rule-list">
         <div class="rule-row">
-          <div class="rule-label">AUTORISÉ</div>
-          <div class="rule-copy">F12 / DevTools, Console JavaScript, inspecteur, commandes du terminal, scripts personnels, recherches web, documentation et <strong>sources externes</strong> : utilise tout ce qui peut t'aider. Tu peux aussi envoyer une commande depuis la console avec <code>GHC.run("help")</code>.</div>
+          <div class="rule-label" data-i18n="ruleAllowedLabel">ALLOWED</div>
+          <div class="rule-copy" data-i18n="ruleAllowedCopy" data-i18n-mode="html">F12 / DevTools, JavaScript Console, the inspector, terminal commands, personal scripts, web searches, documentation and <strong>external sources</strong>: use anything that helps. You can also send a command from the Console with <code>GHC.run("help")</code>.</div>
         </div>
         <div class="rule-row boundary">
-          <div class="rule-label">SEULE LIMITE</div>
-          <div class="rule-copy"><strong>Ne fouille pas le dépôt du projet.</strong> Pas de fichiers du repo, de dossier <code>.git</code> ni d'historique Git. Le navigateur et la page du jeu, eux, sont fair-play.</div>
+          <div class="rule-label" data-i18n="ruleLimitLabel">ONLY LIMIT</div>
+          <div class="rule-copy" data-i18n="ruleLimitCopy" data-i18n-mode="html"><strong>Do not rummage through the project repository.</strong> No repo files, <code>.git</code> folder or Git history. The browser and the game page are fair play.</div>
         </div>
       </div>
-      <div class="rules-note"><span>SIMULATION</span><div>Le terminal ne lance aucune commande de ton ordinateur et ne contacte aucun serveur. Les commandes sont fictives; les outils de ton navigateur restent à ta disposition.</div></div>
+      <div class="rules-note"><span data-i18n="simulationLabel">SIMULATION</span><div data-i18n="simulationCopy">The terminal does not run commands on your computer or contact any server. Its commands are fictional; your browser tools are yours to use.</div></div>
       <div class="rules-actions">
-        <span class="rules-subtext">Règle d'honneur — le reste est permis.</span>
-        <button class="start-button" id="start-game" type="button">COMPRIS — LANCER LE DÉFI &nbsp;→</button>
+        <span class="rules-subtext" data-i18n="rulesSubtext">Honor rule — everything else is allowed.</span>
+        <button class="start-button" id="start-game" type="button" data-i18n="startButton" data-i18n-mode="html">GOT IT — START THE CHALLENGE &nbsp;→</button>
       </div>
     </div>
   </div>
 
-  <script>
-    "use strict";
-
-    // Le système de fichiers ci-dessous est entièrement fictif et isolé dans la page.
-    const virtualFS = {
-      "/": { type: "dir", children: ["README.md", "docs/", "src/", "var/"] },
-      "/README.md": {
-        type: "file",
-        content: `GLITCHHUNTER RECOVERY LAB\n=========================\n\nInstance: GH-041\nÉtat: crash pendant une mise à jour du runtime.\n\nLe shell est simulé. Les commandes ne touchent pas la machine hôte.\nLes artefacts utiles sont dans /var/log, /src et /docs.\n\nObjectif: rétablir les quatre checkpoints, puis choisir une issue.\nCommande de départ: help`
-      },
-      "/docs": { type: "dir", children: ["incident.md", "decision.txt", "protocol.md"] },
-      "/docs/incident.md": {
-        type: "file",
-        content: `NOTE DE L'ÉQUIPE — INCIDENT GH-041\n\nLe crash s'est produit juste après le remplacement du validateur et du module de mémoire.\n\nGlitchHunter n'a pas attaqué le réseau : il a écrit un test qui demandait si une copie pouvait être considérée comme vivante.\n\nDernière annotation de l'architecte :\n« Ne répare pas une valeur à l'aveugle. Comprends d'abord la fonction qui la produit. »\n\nLes artefacts du système sont lisibles. Rien n'est verrouillé par le niveau d'accès.`
-      },
-      "/docs/decision.txt": {
-        type: "file",
-        content: `NOTE DE DÉCISION\n\nLe protocole de reprise propose deux modes :\n\n  launch --release   laisser l'instance reprendre son exécution\n  launch --contain   garder l'instance en sandbox et préserver sa mémoire\n\nIl n'y a pas de réponse attendue. Choisis en connaissance de cause.\nUne décision ferme cette session; restart permet de rejouer.`
-      },
-      "/docs/protocol.md": {
-        type: "file",
-        content: `PROTOCOLE DE RÉCUPÉRATION\n\n1. Inspecter les journaux et les fichiers de code.\n2. Un checkpoint peut être tenté directement, mais ses entrées doivent être cohérentes.\n3. hint [1-3] donne des indices progressifs pour l'énigme courante.\n4. La progression est mémorisée uniquement dans la page ouverte.\n5. Les commandes sont des simulations, pas un shell de ton ordinateur.`
-      },
-      "/src": { type: "dir", children: ["boot/", "memory/", "runtime/"] },
-      "/src/boot": { type: "dir", children: ["auth.js"] },
-      "/src/boot/auth.js": {
-        type: "code",
-        content: `const dump = [0x14, 0x0e, 0x57, 0x4c, 0x4c, 0x51];\nconst mask = 0x23;\n\nconst recover = bytes =>\n  bytes.map(byte => String.fromCharCode(byte ^ mask))\n       .reverse()\n       .join("");\n\n// Credential is consumed by the boot gate.`
-      },
-      "/src/runtime": { type: "dir", children: ["validator.js", "queue.js"] },
-      "/src/runtime/validator.js": {
-        type: "code",
-        content: `const decimal = ["71", "72", "67", "45", "50"];\n\n// The test runner says every value should be parsed in base ten.\nconst values = decimal.map(parseInt);\n\nconst token = values\n  .map(value => String.fromCharCode(value))\n  .join("");\n\nexport { token };`
-      },
-      "/src/runtime/queue.js": {
-        type: "code",
-        content: `const trace = [];\n\nsetTimeout(() => trace.push("T1"), 0);\n\nPromise.resolve().then(() => {\n  trace.push("P1");\n  queueMicrotask(() => trace.push("M"));\n});\n\nPromise.resolve().then(() => trace.push("P2"));\n\nsetTimeout(() => console.log(trace.join("")), 0);`
-      },
-      "/src/memory": { type: "dir", children: ["checksum.js"] },
-      "/src/memory/checksum.js": {
-        type: "code",
-        content: `const bytes = [0x43, 0x41, 0x54, 0x21]; // "CAT!"\nlet h = 0xA5;\n\nfor (const byte of bytes) {\n  h = ((h << 1) | (h >>> 7)) & 0xFF;\n  h ^= byte;\n}\n\nconsole.log(h.toString(16).padStart(2, "0"));`
-      },
-      "/var": { type: "dir", children: ["log/"] },
-      "/var/log": { type: "dir", children: ["boot.log", "runtime.log", "memory.log", "queue.log"] },
-      "/var/log/boot.log": {
-        type: "file",
-        content: `[02:14:07] boot: recovery gate initialized\n[02:14:08] auth: plaintext credential not found\n[02:14:09] trace buffer is stored in reverse order\n[02:14:09] generator mask retained in boot config: 0x23\n[02:14:10] expected form: unlock <credential>`
-      },
-      "/var/log/runtime.log": {
-        type: "file",
-        content: `[03:01:12] validator test failed: output contains invalid code points\n[03:01:12] spec: parse each decimal string with radix 10\n[03:01:13] callback supplied by Array.prototype.map\n[03:01:13] expected token length: 5 characters\n[03:01:14] patch command: fix validator <corrected map expression>`
-      },
-      "/var/log/memory.log": {
-        type: "file",
-        content: `[04:44:02] memory checksum mismatch\n[04:44:03] accumulator width: 8 bits\n[04:44:03] rotate accumulator left by 1 BEFORE XORing each byte\n[04:44:04] initial state: 0xA5\n[04:44:04] print final value as two-digit hexadecimal\n[04:44:05] submit with: seal <hex>`
-      },
-      "/var/log/queue.log": {
-        type: "file",
-        content: `[05:09:30] trace capture is queued as a timer after T1\n[05:09:30] Promise reactions and queueMicrotask use the microtask queue\n[05:09:30] microtasks drain before timers; each queue is FIFO\n[05:09:31] submit the captured order with: trace <events>`
-      }
-    };
-
-    const OBJECTIVES = [
-      {
-        title: "Récupérer la clé de boot",
-        copy: "Reconstitue le credential à partir du journal et du générateur d'authentification."
-      },
-      {
-        title: "Réparer le validateur JS",
-        copy: "Le callback de map et parseInt n'interprètent pas leurs arguments de la même façon."
-      },
-      {
-        title: "Recalculer le checksum",
-        copy: "Suis les opérations sur 8 bits dans l'ordre exact : rotation, puis XOR."
-      },
-      {
-        title: "Tracer l'event loop",
-        copy: "Reconstitue l'ordre des microtasks et des timers, puis soumets la trace."
-      },
-      {
-        title: "Choisir le destin de l'instance",
-        copy: "Les checkpoints sont réparés. Lis le dossier de décision et choisis une issue."
-      }
-    ];
-
-    const HINTS = [
-      [
-        "Le journal de boot donne deux informations : un masque XOR et l'ordre dans lequel les octets sont stockés.",
-        "Dans auth.js, XOR chaque octet avec 0x23, transforme les valeurs en caractères, puis inverse la chaîne.",
-        "La clé reconstruite est root-7. Essaie : unlock root-7"
-      ],
-      [
-        "Array.prototype.map appelle son callback avec (valeur, index, tableau). parseInt utilise son deuxième argument comme radix.",
-        "Remplace la référence directe à parseInt par une fonction qui impose explicitement la base 10.",
-        "Exemple accepté : fix validator .map(value => parseInt(value, 10)) ; le résultat est GHC-2."
-      ],
-      [
-        "L'accumulateur est un entier non signé de 8 bits. À chaque tour, fais une rotation circulaire gauche d'un bit, puis XOR l'octet.",
-        "Commence à 0xA5 et traite les octets CAT! dans l'ordre où ils apparaissent dans le fichier.",
-        "Le checksum final vaut 0xCC. Essaie : seal 0xcc"
-      ],
-      [
-        "Les callbacks Promise et queueMicrotask s'exécutent avant les timers. Les microtasks sont traitées dans l'ordre FIFO.",
-        "P1 planifie M, mais P2 est déjà dans la file. Ensuite vient M, puis le timer T1, puis le timer qui lit la trace.",
-        "La trace attendue est P1P2MT1. Essaie : trace P1P2MT1"
-      ],
-      [
-        "Lis /docs/decision.txt. Les deux issues sont valides; c'est un choix de rôle-play, pas une autre énigme.",
-        "Tu peux libérer l'instance ou la garder en sandbox en préservant sa mémoire.",
-        "Commandes : launch --release ou launch --contain"
-      ]
-    ];
-
-    const state = {
-      stage: 0,
-      cwd: "/",
-      history: [],
-      historyIndex: 0,
-      validatorFixed: false,
-      ending: null
-    };
-
-    const output = document.getElementById("output");
-    const commandInput = document.getElementById("command-input");
-    const commandForm = document.getElementById("command-form");
-    const rulesModal = document.getElementById("rules-modal");
-
-    function appendOutput(text, kind = "system") {
-      const block = document.createElement(kind === "code" ? "pre" : "div");
-      block.className = `message message-${kind}`;
-      block.textContent = String(text);
-      output.appendChild(block);
-      output.scrollTop = output.scrollHeight;
-      while (output.children.length > 240) output.removeChild(output.firstChild);
-      return block;
-    }
-
-    function printWelcome() {
-      appendOutput(`GHC RECOVERY CONSOLE v2.4.1\n──────────────────────────────────────────────`, "success");
-      appendOutput(`[WARN] GlitchHunter.exe a crashé pendant une mise à jour du runtime.\n[INFO] Quatre checkpoints attendent une réparation.\n\nLe shell est simulé. Explore les artefacts avec ls, cat et grep.\nTape help pour les commandes; hint [1-3] pour un indice progressif.`, "system");
-    }
-
-    function renderInterface() {
-      const objective = OBJECTIVES[state.stage];
-      const completed = state.stage >= 4;
-      document.getElementById("objective-title").textContent = objective.title;
-      document.getElementById("objective-copy").textContent = objective.copy;
-      document.getElementById("objective-count").textContent = completed ? "4 / 4 VALIDÉS" : `ÉTAPE ${state.stage + 1} / 4`;
-      document.getElementById("level-chip").textContent = `ACCÈS ${state.stage} / 4`;
-      document.getElementById("current-path").textContent = state.cwd;
-      document.getElementById("sidebar-path").textContent = state.cwd;
-      document.getElementById("identity-value").textContent = state.stage > 0 ? "opérateur" : "visiteur";
-
-      const track = document.getElementById("progress-track");
-      Array.from(track.children).forEach((segment, index) => {
-        segment.className = index < state.stage ? "done" : index === state.stage && !completed ? "current" : "";
-      });
-
-      const status = document.getElementById("session-status");
-      const systemState = document.getElementById("system-state");
-      if (state.ending) {
-        status.classList.add("is-finished");
-        status.innerHTML = '<span class="live-pip"></span> TERMINÉE';
-        systemState.textContent = "SESSION TERMINÉE";
-      } else {
-        status.classList.remove("is-finished");
-        status.innerHTML = '<span class="live-pip"></span> ACTIVE';
-        systemState.textContent = "SIMULATION LOCALE";
-      }
-    }
-
-    function normalisePath(target) {
-      const raw = String(target || ".").trim();
-      const parts = raw.startsWith("/") ? [] : state.cwd.split("/").filter(Boolean);
-      for (const piece of raw.split("/")) {
-        if (!piece || piece === ".") continue;
-        if (piece === "..") parts.pop();
-        else parts.push(piece);
-      }
-      return "/" + parts.join("/");
-    }
-
-    function stripQuotes(value) {
-      return String(value || "").replace(/^(["'])(.*)\1$/, "$2");
-    }
-
-    function parseTokens(line) {
-      const tokens = [];
-      String(line).replace(/"([^\"]*)"|'([^']*)'|(\S+)/g, (_match, doubleQuoted, singleQuoted, plain) => {
-        tokens.push(doubleQuoted !== undefined ? doubleQuoted : singleQuoted !== undefined ? singleQuoted : plain);
-        return _match;
-      });
-      return tokens;
-    }
-
-    function showHelp() {
-      appendOutput(`COMMANDES DU LAB\n\n  help                         afficher cette aide\n  start                        réafficher le brief de mission\n  status                       état et progression\n  ls [chemin]                  lister les artefacts\n  cd <dossier> · pwd           naviguer dans le FS fictif\n  cat <fichier>                lire un artefact\n  grep <motif> [chemin]        chercher dans les fichiers\n  find <fragment>              retrouver des chemins\n  decode hex|base64|rot13 ...  décoder un texte\n  hint [1-3]                   indice progressif du checkpoint\n\n  unlock <clé>                 valider une clé de boot\n  fix validator <expression>   corriger le callback JS\n  seal <hex>                   valider le checksum 8 bits\n  trace <événements>           valider l'ordre de l'event loop\n  launch --release|--contain   choisir une fin\n\n  history · clear · restart · whoami\n\nLe terminal ne lance pas de commandes système. Les outils navigateur sont indépendants du shell fictif.`, "system");
-    }
-
-    function showStatus() {
-      const labels = ["boot auth", "validator patch", "memory checksum", "event-loop trace", "decision"];
-      const title = state.ending ? `Session terminée — ${state.ending === "release" ? "instance libérée" : "instance contenue"}` : labels[state.stage];
-      appendOutput(`ÉTAT GHC-041\n──────────────────────────────────\nCheckpoint : ${Math.min(state.stage, 4)} / 4\nPhase      : ${title}\nRépertoire : ${state.cwd}\nValidateur : ${state.validatorFixed ? "patché" : "intact"}\nSimulation : active dans cette page uniquement`, state.ending ? "success" : "system");
-    }
-
-    function listDirectory(path) {
-      const target = normalisePath(path || state.cwd);
-      const entry = virtualFS[target];
-      if (!entry || entry.type !== "dir") {
-        appendOutput(`ls: répertoire introuvable : ${target}`, "error");
-        return;
-      }
-      appendOutput(`CONTENU DE ${target}\n${entry.children.map(name => `  ${name}`).join("\n") || "  (vide)"}`, "system");
-    }
-
-    function catFile(path) {
-      const target = normalisePath(stripQuotes(path));
-      const entry = virtualFS[target];
-      if (!entry) {
-        appendOutput(`cat: fichier introuvable : ${target}\nAstuce : utilise ls pour voir les artefacts disponibles.`, "error");
-        return;
-      }
-      if (entry.type === "dir") {
-        appendOutput(`cat: ${target} est un dossier; utilise ls ${target}`, "warning");
-        return;
-      }
-      appendOutput(entry.content, entry.type === "code" ? "code" : "system");
-    }
-
-    function grepFiles(needle, path) {
-      if (!needle) {
-        appendOutput("Usage : grep <motif> [chemin]", "warning");
-        return;
-      }
-      const query = stripQuotes(needle).toLowerCase();
-      const rootPath = path ? normalisePath(path) : "/";
-      const matches = [];
-      for (const [filePath, entry] of Object.entries(virtualFS)) {
-        if (entry.type === "dir") continue;
-        if (rootPath !== "/" && filePath !== rootPath && !filePath.startsWith(rootPath.replace(/\/$/, "") + "/")) continue;
-        entry.content.split("\n").forEach((line, index) => {
-          if (line.toLowerCase().includes(query)) matches.push(`${filePath}:${index + 1}: ${line}`);
-        });
-      }
-      appendOutput(matches.length ? matches.join("\n") : `Aucune occurrence de "${needle}".`, matches.length ? "system" : "muted");
-    }
-
-    function findPaths(fragment) {
-      if (!fragment) {
-        appendOutput("Usage : find <fragment de chemin>", "warning");
-        return;
-      }
-      const query = stripQuotes(fragment).toLowerCase();
-      const matches = Object.keys(virtualFS).filter(path => path.toLowerCase().includes(query));
-      appendOutput(matches.length ? matches.join("\n") : `Aucun chemin ne contient "${fragment}".`, matches.length ? "system" : "muted");
-    }
-
-    function decodeText(args) {
-      const mode = (args[0] || "").toLowerCase();
-      const payload = args.slice(1).join(" ").trim();
-      if (!mode || !payload) {
-        appendOutput("Usage : decode hex <octets> | decode base64 <texte> | decode rot13 <texte>", "warning");
-        return;
-      }
-      try {
-        if (mode === "hex") {
-          const compact = payload.replace(/0x/gi, "").replace(/[\s,:-]/g, "");
-          if (!compact || compact.length % 2 !== 0 || !/^[0-9a-f]+$/i.test(compact)) throw new Error("format hexadécimal invalide");
-          const decoded = compact.match(/.{2}/g).map(pair => String.fromCharCode(parseInt(pair, 16))).join("");
-          appendOutput(`HEX → ${decoded}`, "success");
-          return;
-        }
-        if (mode === "rot13") {
-          const decoded = payload.replace(/[a-z]/gi, char => String.fromCharCode((char <= "Z" ? 65 : 97) + (char.charCodeAt(0) - (char <= "Z" ? 65 : 97) + 13) % 26));
-          appendOutput(`ROT13 → ${decoded}`, "success");
-          return;
-        }
-        if (mode === "base64" || mode === "b64") {
-          const binary = atob(payload);
-          const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
-          appendOutput(`BASE64 → ${new TextDecoder().decode(bytes)}`, "success");
-          return;
-        }
-        appendOutput(`Codec inconnu : ${mode}. Formats disponibles : hex, base64, rot13.`, "error");
-      } catch (error) {
-        appendOutput(`Décodage impossible : ${error.message}`, "error");
-      }
-    }
-
-    function showHint(level) {
-      const requested = Number(level || 1);
-      if (!Number.isInteger(requested) || requested < 1 || requested > 3) {
-        appendOutput("Usage : hint [1-3]", "warning");
-        return;
-      }
-      const hintSet = HINTS[state.stage];
-      appendOutput(`INDICE ${requested}/3 · ${hintSet[requested - 1]}`, "warning");
-    }
-
-    function advanceStage(nextStage, successText) {
-      state.stage = nextStage;
-      renderInterface();
-      appendOutput(successText, "success");
-      if (nextStage < 4) appendOutput(`Checkpoint ${nextStage}/4 validé. Nouvel objectif : ${OBJECTIVES[nextStage].title}.`, "muted");
-      else appendOutput("Les quatre checkpoints sont réparés. La décision finale t'appartient.", "success");
-    }
-
-    function unlock(value) {
-      const key = String(value || "").trim().toLowerCase();
-      if (state.stage === 0) {
-        if (key === "root-7") {
-          advanceStage(1, `AUTH ACCEPTÉE · ACCÈS 1/4\nLe bootloader repart. Le validateur runtime, lui, refuse toujours le build.`);
-        } else {
-          appendOutput("Clé refusée. La bonne valeur se reconstruit à partir du dump et de son masque; ne lis pas les octets comme du texte brut.", "error");
-        }
-        return;
-      }
-      if (state.stage === 1) {
-        if (!state.validatorFixed) {
-          appendOutput("Le second sas est encore fermé. Répare d'abord le callback : fix validator <expression>.", "warning");
-          return;
-        }
-        if (key === "ghc-2") {
-          advanceStage(2, `TOKEN VALIDÉ · ACCÈS 2/4\nLe runtime compile. La mémoire de reprise réclame son checksum.`);
-        } else {
-          appendOutput("Token invalide. Le validateur réparé révèle le token attendu; vérifie son résultat avant de le soumettre.", "error");
-        }
-        return;
-      }
-      appendOutput("Aucun sas d'authentification n'attend une clé à ce checkpoint. Consulte l'objectif ou help.", "muted");
-    }
-
-    function patchValidator(rawCommand) {
-      if (state.stage !== 1) {
-        appendOutput("Aucun validateur à patcher au checkpoint actuel.", "warning");
-        return;
-      }
-      if (state.validatorFixed) {
-        appendOutput("Le validateur est déjà patché. Son token de sortie est GHC-2.", "success");
-        return;
-      }
-      const expression = rawCommand.replace(/^\s*fix\s+validator\s*/i, "").trim();
-      if (!expression) {
-        appendOutput("Usage : fix validator <expression>\nIndice : map reçoit aussi l'index; parseInt interprète son deuxième argument comme une base.", "warning");
-        return;
-      }
-      const compact = expression.toLowerCase().replace(/\s+/g, "");
-      const safeMap = compact.includes("map(") && compact.includes("=>") && compact.includes("parseint(") && /parseint\([^,]+,10\)/.test(compact) && !compact.includes("map(parseint)");
-      if (!safeMap) {
-        appendOutput("Tests échoués. Il faut une fonction callback qui reçoit une valeur et appelle parseInt avec la base 10 explicite.\nExemple de forme : .map(value => parseInt(value, 10))", "error");
-        return;
-      }
-      state.validatorFixed = true;
-      appendOutput(`PATCH APPLIQUÉ · 5/5 TESTS RÉUSSIS\nExpression validée : ${expression}\nToken de sortie : GHC-2\n\nEnvoie-le au sas : unlock GHC-2`, "success");
-      renderInterface();
-    }
-
-    function seal(value) {
-      if (state.stage !== 2) {
-        appendOutput("Le vérificateur de checksum n'est pas actif à ce checkpoint.", "warning");
-        return;
-      }
-      const candidate = String(value || "").trim().toLowerCase().replace(/^0x/, "");
-      if (candidate === "cc" || candidate === "204") {
-        advanceStage(3, `CHECKSUM ACCEPTÉ · 0xCC\nBloc mémoire restauré. Le dernier test technique concerne la file d'événements.`);
-      } else {
-        appendOutput("Checksum incorrect. Attention à la largeur de l'accumulateur, à l'ordre rotate → XOR et à l'affichage en hexadécimal.", "error");
-      }
-    }
-
-    function submitTrace(value) {
-      if (state.stage !== 3) {
-        appendOutput("La capture de l'event loop n'est pas active à ce checkpoint.", "warning");
-        return;
-      }
-      const candidate = String(value || "").toUpperCase().replace(/[\s,>→]+/g, "");
-      if (candidate === "P1P2MT1") {
-        advanceStage(4, `TRACE VALIDÉE · P1 → P2 → M → T1\nOrdonnancement rétabli. Il reste à décider comment relancer l'instance.`);
-      } else {
-        appendOutput("Ordre incorrect. Pense aux microtasks, aux timers, et au fait que P1 planifie M pendant que P2 est déjà en file.", "error");
-      }
-    }
-
-    function finishSession(mode) {
-      if (state.stage < 4) {
-        appendOutput("Le protocole de lancement est incomplet. Termine les checkpoints avant de choisir une issue.", "warning");
-        return;
-      }
-      if (state.ending) {
-        appendOutput(`Cette session est déjà terminée (${state.ending}). Tape restart pour rejouer.`, "muted");
-        return;
-      }
-      if (mode === "--release") {
-        state.ending = "release";
-        renderInterface();
-        appendOutput(`╔══════════════════════════════════════╗\n║         INSTANCE LIBÉRÉE             ║\n╚══════════════════════════════════════╝\n\nGlitchHunter.exe reprend son exécution, sans effacer sa mémoire.\n\n« Tu as réparé le bug. Maintenant, voyons ce qu'il voulait dire. »\n\nFIN : OPEN CIRCUIT`, "success");
-      } else if (mode === "--contain") {
-        state.ending = "contain";
-        renderInterface();
-        appendOutput(`╔══════════════════════════════════════╗\n║         INSTANCE PRÉSERVÉE           ║\n╚══════════════════════════════════════╝\n\nLe sandbox se referme. La mémoire de GlitchHunter.exe est conservée; rien n'est effacé.\n\nUn dernier signal clignote derrière la console : « Merci de ne pas avoir choisi la facilité. »\n\nFIN : QUIET MODE`, "success");
-      } else {
-        appendOutput("Usage : launch --release ou launch --contain\nLis /docs/decision.txt avant de choisir.", "warning");
-      }
-    }
-
-    function resetGame() {
-      state.stage = 0;
-      state.cwd = "/";
-      state.history = [];
-      state.historyIndex = 0;
-      state.validatorFixed = false;
-      state.ending = null;
-      output.replaceChildren();
-      renderInterface();
-      printWelcome();
-      commandInput.value = "";
-      commandInput.focus();
-    }
-
-    function promptText() {
-      return `operator@ghc:${state.cwd}$`;
-    }
-
-    function execute(rawCommand, source = "terminal") {
-      const raw = String(rawCommand ?? "").trim();
-      if (!raw) return false;
-
-      const commandLine = document.createElement("div");
-      commandLine.className = "message message-command";
-      const prompt = document.createElement("span");
-      prompt.className = "command-prompt";
-      prompt.textContent = `${promptText()} `;
-      commandLine.appendChild(prompt);
-      commandLine.appendChild(document.createTextNode(raw));
-      if (source === "devtools") {
-        const origin = document.createElement("span");
-        origin.className = "message-muted";
-        origin.textContent = "  [F12]";
-        commandLine.appendChild(origin);
-      }
-      output.appendChild(commandLine);
-      output.scrollTop = output.scrollHeight;
-
-      state.history.push(raw);
-      state.historyIndex = state.history.length;
-      const tokens = parseTokens(raw);
-      const command = (tokens.shift() || "").toLowerCase();
-      const args = tokens;
-      const rest = raw.replace(/^\S+\s*/, "").trim();
-
-      switch (command) {
-        case "help":
-        case "man":
-          showHelp();
-          break;
-        case "start":
-          appendOutput(`MISSION GH-041\nRépare les quatre checkpoints du runtime. Les fichiers du FS fictif sont librement consultables.\nCommence avec ls, puis lis les journaux et le code.`, "system");
-          break;
-        case "status":
-        case "admin":
-        case "level":
-          showStatus();
-          break;
-        case "whoami":
-          appendOutput(state.stage > 0 ? "operator (session GHC-041)" : "visitor (accès recovery)", "system");
-          break;
-        case "pwd":
-          appendOutput(state.cwd, "system");
-          break;
-        case "ls": {
-          const target = args.find(argument => !argument.startsWith("-")) || state.cwd;
-          listDirectory(target);
-          break;
-        }
-        case "cd": {
-          const target = args[0] || "/";
-          const path = normalisePath(stripQuotes(target));
-          if (virtualFS[path] && virtualFS[path].type === "dir") {
-            state.cwd = path;
-            renderInterface();
-            appendOutput(`Répertoire actif : ${state.cwd}`, "success");
-          } else {
-            appendOutput(`cd: dossier introuvable : ${path}`, "error");
-          }
-          break;
-        }
-        case "cat":
-          if (!args.length) appendOutput("Usage : cat <fichier>", "warning");
-          else catFile(args[0]);
-          break;
-        case "grep":
-          if (!args.length) appendOutput("Usage : grep <motif> [chemin]", "warning");
-          else grepFiles(args[0], args[1]);
-          break;
-        case "find":
-          findPaths(args.join(" "));
-          break;
-        case "decode":
-          decodeText(args);
-          break;
-        case "hint":
-          showHint(args[0]);
-          break;
-        case "unlock":
-          if (!args.length) appendOutput("Usage : unlock <credential>", "warning");
-          else unlock(args.join(" "));
-          break;
-        case "fix":
-          if ((args[0] || "").toLowerCase() !== "validator") appendOutput("Usage : fix validator <expression>", "warning");
-          else patchValidator(raw);
-          break;
-        case "seal":
-          if (!args.length) appendOutput("Usage : seal <hex>", "warning");
-          else seal(args[0]);
-          break;
-        case "trace":
-          if (!args.length) appendOutput("Usage : trace <events>", "warning");
-          else submitTrace(args.join(""));
-          break;
-        case "launch":
-          finishSession((args[0] || "").toLowerCase());
-          break;
-        case "history":
-          appendOutput(state.history.map((entry, index) => `${String(index + 1).padStart(2, " ")}  ${entry}`).join("\n") || "Historique vide.", "system");
-          break;
-        case "clear":
-          output.replaceChildren();
-          appendOutput("Buffer du terminal effacé. La progression est conservée.", "muted");
-          break;
-        case "restart":
-          resetGame();
-          break;
-        case "sudo":
-          appendOutput("Pas de privilèges système ici : c'est un terminal fictif. Le premier checkpoint passe par unlock <credential>.", "warning");
-          break;
-        case "rm":
-        case "format":
-        case "shutdown":
-          appendOutput("Action simulée refusée : le FS est en lecture seule et aucun système hôte n'est connecté.", "warning");
-          break;
-        default:
-          appendOutput(`Commande inconnue : ${command}\nTape help pour voir le petit shell disponible.`, "error");
-      }
-
-      renderInterface();
-      return true;
-    }
-
-    commandForm.addEventListener("submit", event => {
-      event.preventDefault();
-      const value = commandInput.value;
-      commandInput.value = "";
-      execute(value);
-      commandInput.focus();
-    });
-
-    commandInput.addEventListener("keydown", event => {
-      if (event.key === "ArrowUp") {
-        event.preventDefault();
-        if (state.history.length) {
-          state.historyIndex = Math.max(0, state.historyIndex - 1);
-          commandInput.value = state.history[state.historyIndex] || "";
-        }
-      } else if (event.key === "ArrowDown") {
-        event.preventDefault();
-        if (state.historyIndex < state.history.length - 1) {
-          state.historyIndex += 1;
-          commandInput.value = state.history[state.historyIndex] || "";
-        } else {
-          state.historyIndex = state.history.length;
-          commandInput.value = "";
-        }
-      } else if (event.key === "Tab") {
-        event.preventDefault();
-        const commandNames = ["help", "start", "status", "ls", "cd", "cat", "grep", "find", "decode", "hint", "unlock", "fix", "seal", "trace", "launch", "history", "clear", "restart", "whoami", "pwd"];
-        const current = commandInput.value.trim().toLowerCase();
-        if (!current.includes(" ")) {
-          const matches = commandNames.filter(name => name.startsWith(current));
-          if (matches.length) commandInput.value = matches[0];
-        }
-      }
-    });
-
-    document.getElementById("start-game").addEventListener("click", () => {
-      rulesModal.hidden = true;
-      commandInput.focus();
-    });
-
-    function openRules() {
-      rulesModal.hidden = false;
-      document.getElementById("start-game").focus();
-    }
-    document.getElementById("open-rules").addEventListener("click", openRules);
-    document.getElementById("terminal-rules").addEventListener("click", openRules);
-    document.getElementById("restart-button").addEventListener("click", resetGame);
-
-    rulesModal.addEventListener("click", event => {
-      if (event.target === rulesModal && !state.stage && !state.history.length) {
-        rulesModal.hidden = true;
-        commandInput.focus();
-      }
-    });
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && !rulesModal.hidden) {
-        rulesModal.hidden = true;
-        commandInput.focus();
-      }
-    });
-
-    // Pont volontaire pour envoyer des commandes depuis F12 > Console.
-    // Exemple : GHC.run("cat /src/boot/auth.js")
-    Object.defineProperty(window, "GHC", {
-      value: Object.freeze({
-        run(command) {
-          if (typeof command !== "string") {
-            console.warn("GHC.run attend une chaîne, par exemple GHC.run('help').");
-            return false;
-          }
-          return execute(command, "devtools");
-        }
-      }),
-      configurable: false,
-      enumerable: true,
-      writable: false
-    });
-
-    renderInterface();
-    printWelcome();
-  </script>
+  <script src="game.js"></script>
 </body>
 </html>
