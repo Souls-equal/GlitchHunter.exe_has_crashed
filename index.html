@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070b12" />
   <meta name="description" content="GlitchHunter.exe — a code escape room in a simulated terminal." />
   <title>GlitchHunter.exe — Recovery Lab</title>
@@ -238,6 +238,7 @@
     .window-dot:nth-child(3) { background: #4bd39b; }
     .terminal-title { min-width: 0; flex: 1; color: #bdc9d5; font: 10px var(--mono); letter-spacing: 0.035em; }
     .terminal-title span { color: #65768a; }
+    .terminal-objective { min-width: 0; max-width: 235px; overflow: hidden; padding-left: 12px; border-left: 1px solid var(--line); color: var(--green); font: 9px var(--mono); text-overflow: ellipsis; white-space: nowrap; }
     .terminal-head-button { border: 0; padding: 6px 8px; border-radius: 5px; color: #91a0b0; background: transparent; cursor: pointer; font: 9px var(--mono); }
     .terminal-head-button:hover { color: var(--green); background: rgba(67, 242, 165, 0.08); }
 
@@ -387,18 +388,18 @@
     }
 
     @media (max-width: 560px) {
-      .app-shell { width: calc(100% - 20px); padding: 12px 0 10px; }
-      .topbar { align-items: flex-start; padding-bottom: 11px; }
+      .app-shell { width: calc(100% - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)); padding: max(12px, env(safe-area-inset-top)) 0 max(10px, env(safe-area-inset-bottom)); }
+      .topbar { align-items: flex-start; flex-wrap: wrap; gap: 8px; padding-bottom: 11px; }
       .brand-mark { flex-basis: 34px; width: 34px; height: 34px; }
-      .brand { gap: 8px; }
+      .brand { flex: 1 1 100%; gap: 8px; }
       .brand-name { font-size: 10px; }
       .brand-subtitle { font-size: 7px; }
-      .top-meta { gap: 5px; }
-      .system-chip, .level-chip { min-height: 25px; padding: 0 7px; font-size: 8px; }
-      .language-toggle { min-width: 31px; min-height: 25px; padding: 0 6px; font-size: 8px; }
-      .system-chip { max-width: 94px; overflow: hidden; text-overflow: ellipsis; }
-      .workspace { gap: 10px; padding: 10px 0; }
-      .sidebar { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .top-meta { width: 100%; justify-content: flex-start; gap: 6px; flex-wrap: nowrap; }
+      .system-chip, .level-chip { min-height: 34px; padding: 0 9px; font-size: 8px; }
+      .language-toggle { min-width: 40px; min-height: 40px; padding: 0 8px; font-size: 9px; }
+      .system-chip { flex: 1; max-width: none; overflow: hidden; text-overflow: ellipsis; }
+      .workspace { display: flex; flex-direction: column; gap: 10px; padding: 10px 0; }
+      .sidebar { order: 1; grid-template-columns: 1fr 1fr; gap: 8px; }
       .mission-card { grid-column: 1 / -1; grid-row: auto; padding: 14px; }
       .mission-card h1 { margin-top: 14px; font-size: 22px; }
       .mission-card p { max-width: 100%; }
@@ -408,16 +409,21 @@
       .session-row { font-size: 9px; }
       .devtools-note { font-size: 9px; }
       .sidebar-actions { grid-column: 1 / -1; }
-      .terminal-card { height: 62vh; min-height: 410px; }
-      .terminal-head { min-height: 45px; padding: 0 10px; gap: 8px; }
-      .terminal-title { font-size: 9px; }
-      .terminal-head-button { padding: 6px 4px; }
+      .terminal-card { order: -1; height: min(66vh, 700px); height: min(66dvh, 700px); min-height: 360px; }
+      .terminal-head { min-height: 46px; padding: 0 10px; gap: 7px; }
+      .window-dots { display: none; }
+      .terminal-title { flex: 0 1 auto; max-width: 84px; font-size: 8px; }
+      .terminal-title span { display: none; }
+      .terminal-objective { flex: 1; max-width: none; padding-left: 8px; font-size: 8px; }
+      .terminal-head-button { min-height: 40px; padding: 6px 5px; font-size: 8px; }
+      .action-button { min-height: 44px; }
+      .start-button { min-height: 44px; }
       .output { padding: 14px 12px 10px; }
       .message { font-size: 11px; }
       .message-code { font-size: 10px; }
-      .command-form { min-height: 45px; gap: 6px; padding: 0 10px; }
+      .command-form { min-height: 54px; gap: 6px; padding: 0 10px; }
       .prompt-label { font-size: 9px; gap: 3px; }
-      .command-input { font-size: 11px; }
+      .command-input { min-height: 48px; font-size: 16px; }
       .enter-label { display: none; }
       .terminal-foot { align-items: flex-start; flex-direction: column; justify-content: center; gap: 4px; padding: 7px 10px; }
       .page-foot { align-items: flex-start; flex-direction: column; gap: 5px; padding: 2px; font-size: 8px; }
@@ -425,6 +431,21 @@
       .rules-actions { align-items: stretch; flex-direction: column; }
       .rules-subtext { margin-right: 0; text-align: center; }
       .start-button { width: 100%; }
+    }
+
+    @media (max-width: 420px) {
+      .sidebar { grid-template-columns: minmax(0, 1fr); }
+      .mission-card { grid-column: 1; }
+      .terminal-card { height: min(62vh, 560px); height: min(62dvh, 560px); min-height: 330px; }
+      .terminal-title { max-width: 74px; }
+      .system-chip { gap: 5px; padding: 0 7px; }
+      .level-chip { padding: 0 7px; font-size: 7px; }
+      .command-form { gap: 5px; padding: 0 8px; }
+      .prompt-label { font-size: 8px; }
+    }
+
+    @media (max-height: 700px) and (max-width: 560px) {
+      .terminal-card { height: min(58vh, 520px); height: min(58dvh, 520px); min-height: 320px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -494,12 +515,13 @@
         <div class="terminal-head">
           <div class="window-dots" aria-hidden="true"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span></div>
           <div class="terminal-title">ghc-recovery <span id="shell-description">— simulated / interactive shell</span></div>
+          <div class="terminal-objective" id="terminal-objective" title="Current objective">Recover the boot key</div>
           <button class="terminal-head-button" id="terminal-rules" type="button" data-i18n="rulesShort">RULES</button>
         </div>
         <div class="output" id="output" role="log" aria-live="polite" aria-relevant="additions"></div>
         <form class="command-form" id="command-form" autocomplete="off">
           <div class="prompt-label" aria-hidden="true"><span class="prompt-user">operator@ghc</span><span>:</span><span id="current-path">/</span><span class="prompt-dollar">$</span></div>
-          <input class="command-input" id="command-input" type="text" placeholder="Enter a command… (help)" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Terminal command" />
+          <input class="command-input" id="command-input" type="text" placeholder="Enter a command… (help)" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Terminal command" enterkeyhint="send" autocorrect="off" />
           <span class="enter-label" data-i18n="enterLabel">↵ ENTER</span>
         </form>
         <div class="terminal-foot">

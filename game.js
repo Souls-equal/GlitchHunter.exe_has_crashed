@@ -452,6 +452,9 @@ function renderInterface() {
   const complete = state.stage >= 4;
   document.getElementById("objective-title").textContent = objective.title;
   document.getElementById("objective-copy").textContent = objective.copy;
+  const terminalObjective = document.getElementById("terminal-objective");
+  terminalObjective.textContent = objective.title;
+  terminalObjective.title = `${ui.currentObjective}: ${objective.title}`;
   document.getElementById("objective-count").textContent = complete ? ui.completeCount : ui.stepCount.replace("{step}", String(state.stage + 1));
   document.getElementById("level-chip").textContent = `${ui.access} ${state.stage} / 4`;
   document.getElementById("current-path").textContent = state.cwd;
